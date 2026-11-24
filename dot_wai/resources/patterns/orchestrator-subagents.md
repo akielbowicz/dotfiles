@@ -32,14 +32,27 @@ Established 2026-10-06, promoted to global 2026-10-07.
 6. **Retry is a new named session.** Check git state first (zero commits =
    clean retry; partial commits = manual resume). Retry names get a `-retry`
    suffix. Never resume a wedged spawn in-place — that path is where the
-   discipline gets skipped.
+   discipline gets skipped. Exception: an *interrupted-but-healthy* spawn
+   (timeout, orchestrator crash) resumes via `pi -c -p -n "<name>-resume"`
+   against the existing named session — never re-prompt the full brief from
+   scratch (October 2026 data: recovery-from-scratch re-ran 30–60 min of
+   finished work).
 7. **Progress must be pokeable.** Every spawn streams output to a known log
    path, and one command answers: what is running, which step, done or
    stuck, where is the log. If answering "why is it taking so long?"
    requires opening session JSONLs, observability has failed. The
    orchestrator polls/logs rather than blind-blocking, so it (or the user)
    can check progress at any time without stopping the work.
-8. **Prose does not enforce.** Wherever the pattern is load-bearing, encode
+8. **Never blind-block.** A bare `pi -p ... 2>&1 | tail` in the foreground is
+   forbidden: October 2026 sessions recorded 18 such calls wedging the
+   orchestrator until 3600–7200s bash timeouts (~10h upper bound lost).
+   Always background + tail, and wrap the spawn in a wall-clock budget
+   (`timeout <budget>`) sized to the ticket — a wedged subagent must cost
+   minutes of orchestrator attention, not hours.
+9. **Never `git add .beads`.** The beads DB is already in the global
+   gitignore; adding it explicitly is a hard error. 13 occurrences in
+   October 2026.
+10. **Prose does not enforce.** Wherever the pattern is load-bearing, encode
    the loop as a wai pipeline + brief template + status recipe, and let the
    tooling refuse bad spawns. Prose alone has repeatedly failed.
 

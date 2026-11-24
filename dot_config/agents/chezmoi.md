@@ -34,6 +34,7 @@ chezmoi managed        # list tracked files
 | `dot_gitignore` | `~/.gitignore` |
 | `dot_gitattributes_global` | `~/.gitattributes_global` |
 | `dot_tmux.conf.tmpl` | `~/.tmux.conf` |
+| `private_dot_omp/agent/config.yml` | `~/.omp/agent/config.yml` |
 | `Brewfile` | `~/Brewfile` |
 | `run_once_install-packages.sh.tmpl` | runs `brew bundle` on first apply |
 

@@ -25,6 +25,16 @@ When context reaches ~40%: stop and tell the user — responses degrade past
 this point. Recommend `wai close` then `/clear` to resume cleanly.
 Do NOT skip `wai close` — it enables resume detection.
 
+## Available Pipelines
+
+| Pipeline | When to Use | Start |
+|----------|-------------|-------|
+| epic-orchestrator | Executing one ready child issue of an epic via subagent orchestration instead of inline implementation | `wai pipeline start epic-orchestrator --topic=<topic>` |
+| tdd-ro5 | Autonomous feature, bugfix, or refactor work where tests and review must gate progress | `wai pipeline start tdd-ro5 --topic=<topic>` |
+
+> Pipeline steps may have gates that enforce artifact creation, review coverage, and oracle checks before advancement. Run `wai pipeline gates <name>` for details.
+> **Before any edit**: run `wai pipeline current --json`; if a run is active for this project, resume it (`wai pipeline next`) rather than starting ad-hoc work.
+
 ## Autonomous Work Policy
 
 Proceed without routine confirmation when the next step is clear.
@@ -46,13 +56,20 @@ Read it at the start of your first session or when you need detailed guidance.
 
 Keep this managed block so `wai init` can refresh the instructions.
 
+
+<!-- provenance: generator=wai version=0.13.2 source=WAI sha=7a7d1a84 -->
 <!-- WAI:END -->
 
-# Global Agent Instructions
+## Global Agent Instructions
 
+- **tdd-ro5 default**: any non-trivial implementation task (feature, bugfix, refactor) in a repo
+  with wai pipelines runs inside `wai pipeline start tdd-ro5 --topic="<task>"` — start it before
+  the first production edit, or resume the active run (`wai pipeline current --json` → `wai pipeline next`).
+  Skip only for trivial typo/format changes; note the skip in one line. RED (failing test) precedes production edits.
 - Prefer `just` commands over custom shell scripts — check `just --global-justfile --list` first
 - All notes in `.org` format (org-mode syntax)
 - Dotfiles managed with chezmoi — source at `~/para/areas/dev/gh/ak/dotfiles`
+- **beads tracked-export invariant**: in every repo, `.beads/issues.jsonl` must be the source of truth (`no-db: true` in `.beads/config.yaml`), git-tracked, and fresh. After any `bd` issue change: `bd export -o .beads/issues.jsonl && git add -f .beads/issues.jsonl && git commit` (the global `~/.gitignore` excludes `.beads/` — a plain `git add` silently no-ops). `ddl doctor` flags violations (`ddl.repo.beads-export`); `ddl init --gates` re-wires it idempotently.
 
 ## Details
 
@@ -88,4 +105,7 @@ context before starting research or creating tickets.
 
 > **Before research or ticket creation**: always run `wai search "<topic>"` to
 > check for known patterns. Do not rediscover what is already documented.
+
+
+<!-- provenance: generator=wai version=0.13.2 source=WAI:REFLECT:REF sha=73879972 -->
 <!-- WAI:REFLECT:REF:END -->

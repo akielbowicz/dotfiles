@@ -27,6 +27,7 @@ set -as terminal-overrides ',*:Smulx=\E[4::%p1%dm'                              
 set -as terminal-overrides ',*:Setulc=\E[58::2::%p1%{65536}%/%d::%p1%{256}%/%{255}%&%d::%p1%{255}%&%d%;m'
 set -g allow-passthrough on                      # clipboard passthrough (OSC 52)
 set -g extended-keys on                          # modified keys (e.g. Ctrl-Enter)
+set -g extended-keys-format csi-u                  # CSI-u for tmux 3.5+
 
 # --- General ---
 {{- if eq .chezmoi.os "windows" }}
