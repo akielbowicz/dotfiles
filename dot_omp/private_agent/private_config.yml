@@ -1,0 +1,15 @@
+modelRoles:
+  default: zai/glm-5.3-flash:high
+symbolPreset: ascii
+composer:
+  shape: band
+theme:
+  dark: dark-terminal
+update:
+  auto: false
+setupVersion: 3
+dev:
+  autoqaConsent: granted
+compaction:
+  thresholdTokens: 150000
+  handoffSaveToDisk: true
