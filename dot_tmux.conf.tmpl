@@ -97,6 +97,9 @@ bind-key e next-layout
 bind-key > swap-pane -D
 bind-key < swap-pane -U
 
+# Swap windows (default `.` uses move-window, which refuses occupied slots)
+bind-key . command-prompt -p "swap with index:" "swap-window -t '%%'"
+
 # Reload config
 bind-key r source-file ~/.tmux.conf \; display-message "Config reloaded"
 
