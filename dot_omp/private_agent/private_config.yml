@@ -1,5 +1,5 @@
 modelRoles:
-  default: zai/glm-5.3-flash:high
+  default: opencode-go/glm-5.3-flash:high
 symbolPreset: ascii
 composer:
   shape: band
@@ -11,5 +11,5 @@ setupVersion: 3
 dev:
   autoqaConsent: granted
 compaction:
-  thresholdTokens: 150000
+  thresholdTokens: 350000
   handoffSaveToDisk: true
