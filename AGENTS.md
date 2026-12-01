@@ -81,12 +81,21 @@ Full workflows and references in `~/.config/agents/`:
 | [`~/.config/agents/note-taking.md`](~/.config/agents/note-taking.md) | `just` note commands, repo locations, agent-friendly sync |
 | [`~/.config/agents/stream-journaling.md`](~/.config/agents/stream-journaling.md) | Stream journaling methodology and role |
 | [`~/.config/agents/canticos.md`](~/.config/agents/canticos.md) | Personal CLI tools from `~/para/areas/dev/gh/charly/canticos` (terapia, ci-usage, …) |
+| [`~/.config/agents/catitas.md`](~/.config/agents/catitas.md) | catitas research corpus (`~/cotorreo`) + `catitas` CLI (search/locate/show) |
 
 ## Personal CLI tools (canticos)
 
 - **terapia** — typed query CLI (nushell) over Pi agent sessions: `terapia list|tools|errors|stats|raw`. Use it INSTEAD of writing bespoke python/heredoc parsers over `~/.pi/agent/sessions`; output is JSON, incremental mtime-keyed cache in `~/.cache/terapia`.
   - Useful for post-mortems: `terapia errors --all --group-by class`, `terapia tools <session-id-prefix> --errors-only`.
   - Tests: `python3 ~/para/areas/dev/gh/charly/canticos/tests/test_terapia.py`
+
+## Research corpus (catitas / cotorreo)
+
+- The multi-provider AI-chat research corpus lives at `~/cotorreo` (alias; canonical map via `pinky where corpus`; tool repo `~/para/areas/dev/gh/ak/catitas`). From ANY project, query it offline with the `catitas` CLI — never raw-path-guess into `cotorreo/raw`:
+  - `catitas search "<query>"` — conversation-shaped full-text over transcripts + ledger titles (`--provider` / `--since` filters; first call builds the FTS index at `data/index/`)
+  - `catitas show <conv_id-prefix>` / `catitas locate <conv_id-prefix>` — one-hop id → canonical path + content/ledger row; ambiguous prefix exits 1 listing candidates — never a silent pick
+- `raw/` is immutable evidence — never edit, rename, or delete under it. `data/tokens.json` holds live provider session cookies — never print, paste, or commit.
+- Details: [`~/.config/agents/catitas.md`](~/.config/agents/catitas.md)
 
 ## Context discipline
 
