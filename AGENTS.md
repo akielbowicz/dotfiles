@@ -69,7 +69,7 @@ Keep this managed block so `wai init` can refresh the instructions.
 - Prefer `just` commands over custom shell scripts — check `just --global-justfile --list` first
 - All notes in `.org` format (org-mode syntax)
 - Dotfiles managed with chezmoi — source at `~/para/areas/dev/gh/ak/dotfiles`
-- **beads tracked-export invariant**: in every repo, `.beads/issues.jsonl` must be the source of truth (`no-db: true` in `.beads/config.yaml`), git-tracked, and fresh. After any `bd` issue change: `bd export -o .beads/issues.jsonl && git add -f .beads/issues.jsonl && git commit` (the global `~/.gitignore` excludes `.beads/` — a plain `git add` silently no-ops). `ddl doctor` flags violations (`ddl.repo.beads-export`); `ddl init --gates` re-wires it idempotently.
+- **beads tracked-export invariant**: in every repo, `.beads/issues.jsonl` must be the committed export — never the source of truth: bd's live state is the store and git is the sync (`no-db: true` in `.beads/config.yaml`) — git-tracked, and fresh. After any `bd` issue change: `bd export -o .beads/issues.jsonl && git add -f .beads/issues.jsonl && git commit` (the global `~/.gitignore` excludes `.beads/` — a plain `git add` silently no-ops). `ddl doctor` flags violations (`ddl.repo.beads-export`); `ddl init --gates` re-wires it idempotently.
 
 ## Details
 
