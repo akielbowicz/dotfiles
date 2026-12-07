@@ -1,0 +1,36 @@
+Include profiles/*
+
+Host oracle-stream
+  HostName 129.80.26.2
+  User ubuntu
+  IdentityFile ~/.ssh/id_oracle
+  IdentitiesOnly yes
+
+# bogart MCP server (Hetzner) — fill HostName after server creation
+Host bogart-hetzner
+  HostName 2.29.153.228
+  User root
+  IdentityFile ~/.ssh/id_bg
+  IdentitiesOnly yes
+
+Host alfa-micro
+  HostName 150.136.120.64
+  User ubuntu
+  IdentityFile ~/.ssh/ssh-key-2026-12-01.key
+  StrictHostKeyChecking accept-new
+
+Host pi3bp
+  HostName pi3bp.local
+  User pi
+
+Host pi4b
+  HostName 192.168.18.40
+  User pi
+  IdentityFile ~/.ssh/id_pi4b
+  IdentitiesOnly yes
+
+Host adguard
+  HostName adguard.local
+  User sasha
+  IdentityFile ~/.ssh/id_ak
+  IdentitiesOnly yes
