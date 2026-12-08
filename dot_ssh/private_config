@@ -1,7 +1,7 @@
 Include profiles/*
 
 Host oracle-stream
-  HostName 129.80.26.2
+  HostName 193.122.128.8
   User ubuntu
   IdentityFile ~/.ssh/id_oracle
   IdentitiesOnly yes
@@ -17,6 +17,7 @@ Host alfa-micro
   HostName 150.136.120.64
   User ubuntu
   IdentityFile ~/.ssh/ssh-key-2026-12-01.key
+  IdentitiesOnly yes
   StrictHostKeyChecking accept-new
 
 Host pi3bp
@@ -34,3 +35,10 @@ Host adguard
   User sasha
   IdentityFile ~/.ssh/id_ak
   IdentitiesOnly yes
+
+Host jetson
+  HostName jetson.local
+  User sasha
+  IdentityFile ~/.ssh/id_jetson
+  IdentitiesOnly yes
+  StrictHostKeyChecking accept-new
