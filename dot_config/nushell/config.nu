@@ -76,19 +76,29 @@ source "~/.config/nushell/ptyxis_tab_color.nu"
 # =============================================================================
 
 source "~/.config/nushell/private.nu"
-# michael per-client theme — tmux-theme writes ~/.cache/nushell-theme.json
-# ({color_config: {...}, ls_colors: "..."}; desktop = empty stub).
-# A pre_prompt hook applies it live in every running shell at each prompt.
-$env.MICHAEL_STOCK_COLOR_CONFIG = $env.config.color_config
+# michael per-client theme — tmux-theme swaps this file's contents:
+# phone = michael-dark (grayscale), desktop = stock nushell colors
+source ~/.config/nushell/color-theme.nu
+
+# Live LS_COLORS sync: tmux-theme writes ~/.cache/nushell-ls-colors
+# (gray string for phone, empty for desktop). A pre_prompt hook re-reads
+# it so EXISTING shells flip at the next prompt; env vars propagate from
+# hooks, color_config does not (nu isolates config mutations in closures).
+let ls_colors_cache = ($env.HOME | path join '.cache' 'nushell-ls-colors')
+if ($ls_colors_cache | path exists) {
+    let lc = (open --raw $ls_colors_cache | str trim)
+    if ($lc | is-empty) {
+        if ('LS_COLORS' in $env) { hide-env LS_COLORS }
+    } else { $env.LS_COLORS = $lc }
+}
 $env.config.hooks.pre_prompt = (
     $env.config.hooks.pre_prompt? | default [] | append {||
-        let t = (if ('~/.cache/nushell-theme.json' | path exists) {
-            open '~/.cache/nushell-theme.json'
-        } else { { color_config: {}, ls_colors: '' } })
-        $env.config.color_config = ($env.MICHAEL_STOCK_COLOR_CONFIG | merge ($t.color_config? | default {}))
-        let lc = ($t | get ls_colors? | default null)
-        if ($lc != null) {
-            if ($lc | is-empty) { hide-env LS_COLORS } else { $env.LS_COLORS = $lc }
+        let p = ($env.HOME | path join '.cache' 'nushell-ls-colors')
+        if ($p | path exists) {
+            let lc = (open --raw $p | str trim)
+            if ($lc | is-empty) {
+                if ('LS_COLORS' in $env) { hide-env LS_COLORS }
+            } else { $env.LS_COLORS = $lc }
         }
     }
 )
