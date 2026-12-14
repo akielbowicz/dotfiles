@@ -41,5 +41,10 @@ else src=$DESKTOP_TMUX; pi_src="$PI_THEMES/desktop-dark.json"; fi
 
 sed 's/"name": "[^"]*"/"name": "adaptive"/' "$pi_src" > "$PI_THEMES/adaptive.json"
 tmux source-file "$src"
+if [ "$want" = phone ]; then
+  "$HOME/.local/bin/michael-terminal" dark 2>/dev/null || true
+else
+  "$HOME/.local/bin/michael-terminal" --reset 2>/dev/null || true
+fi
 echo "$want" > "$STATE"
 tmux display-message "tmux theme: ${want}" 2>/dev/null || true

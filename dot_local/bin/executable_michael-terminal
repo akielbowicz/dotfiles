@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# michael-terminal — paint this terminal's palette with michael (grayscale)
+# via OSC 4 (16 ANSI slots) + OSC 10/11/12 (fg/bg/cursor).
+# Works if the terminal honors OSC 4 (recent VTE does; Termux does);
+# silently does nothing otherwise. Reset with --reset (OSC 104/110/111/112).
+set -eu
+mode=${1:-dark}
+
+if [ "$mode" = --reset ]; then
+  printf '\033]104;0;1;2;3;4;5;6;7;8;9;10;11;12;13;14;15\033\\'
+  printf '\033]110\033\\\033]111\033\\\033]112\033\\'
+  exit 0
+fi
+
+if [ "$mode" = dark ]; then
+  bg=#070707 fg=#9B9B9B ink=#F5F5F5 strong=#C4C4C4 muted=#7A7A7A faint=#5D5D5D alt=#161616
+else
+  bg=#F5F5F5 fg=#505050 ink=#070707 strong=#2E2E2E muted=#707070 faint=#8D8D8D alt=#EBEBEB
+fi
+
+# ANSI 0-15 per michael grammar: errors pop (strong/ink), info stays mid-level
+p="0;$alt;1;$strong;2;$fg;3;$muted;4;$fg;5;$muted;6;$muted;7;$fg"
+p="$p;8;$faint;9;$ink;10;$ink;11;$strong;12;$ink;13;$strong;14;$strong;15;$ink"
+
+printf "\033]4;%s\033\\\033]10;%s\033\\\033]11;%s\033\\\033]12;%s\033\\" "$p" "$fg" "$bg" "$ink"
