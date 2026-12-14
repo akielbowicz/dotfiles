@@ -3,7 +3,7 @@ format = """$os$username$hostname$localip$shlvl$singularity$kubernetes$directory
 [os]
 disabled = false
 format = "[$symbol]($style) "
-style = "bold white"
+style = "bold #C4C4C4"
 
 [os.symbols]
 Windows = "Win"
@@ -13,18 +13,40 @@ Unknown = "?"
 
 [env_var.WSL_DISTRO_NAME]
 format = "[(WSL:$env_value)]($style) "
-style = "bold cyan"
+style = "bold #7A7A7A"
 disabled = false
 
 [time]
 disabled = false
 format = "[$time]($style) "
 time_format = "%H:%M:%S"
-style = "bold yellow"
+style = "#5D5D5D"
 
 [cmd_duration]
 disabled = false
 min_time = 0
 format = "[took $duration]($style) "
-style = "bold cyan"
+style = "#7A7A7A"
 show_milliseconds = true
+
+# --- michael grayscale — hue carries no information; level + weight only ---
+
+[directory]
+style = "bold #9B9B9B"
+
+[python]
+style = "#9B9B9B"
+
+[character]
+success_symbol = "[❯](#F5F5F5)"
+error_symbol = "[❯](#F5F5F5)"
+vimcmd_symbol = "[❮](#5D5D5D)"
+
+[git_branch]
+style = "#9B9B9B"
+
+[git_commit]
+style = "#7A7A7A"
+
+[git_status]
+style = "#7A7A7A"
