@@ -4,7 +4,8 @@ symbolPreset: ascii
 composer:
   shape: band
 theme:
-  dark: dark-terminal
+  dark: michael-dark
+  light: michael-light
 update:
   auto: false
 setupVersion: 3

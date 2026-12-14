@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# tmux-theme — switch tmux styles + pi theme per attached client.
+# phone → michael (grayscale), desktop → original styles.
+# pi follows via the "adaptive" theme file (~/.pi/agent/themes/adaptive.json),
+# which pi hot-reloads when rewritten.
+#
+# Usage: tmux-theme [auto <client_termtype> | phone | desktop | toggle | status]
+set -euo pipefail
+
+STATE="$HOME/.cache/tmux-theme"
+PI_THEMES="$HOME/.pi/agent/themes"
+DESKTOP_TMUX="$HOME/.config/tmux/desktop.tmux"
+PHONE_TMUX="$HOME/.config/tmux/michael-dark.tmux"   # installed by: michael ./install.sh tmux
+
+cur=$(cat "$STATE" 2>/dev/null || true); cur=${cur:-desktop}
+cmd=${1:-status}
+
+case "$cmd" in
+  auto)
+    case "${2:-}" in
+      # known desktop terminal families; everything else (Termux, unknown) → phone
+      VTE*|kitty*|alacritty*|foot*|wezterm*|iterm*|Apple_Terminal*|st-*|xterm-ky*) want=desktop ;;
+      *) want=phone ;;
+    esac ;;
+  toggle) if [ "$cur" = phone ]; then want=desktop; else want=phone; fi ;;
+  phone|desktop) want=$cmd ;;
+  status) echo "$cur"; exit 0 ;;
+  *) echo "usage: tmux-theme [auto TERM|phone|desktop|toggle|status]" >&2; exit 1 ;;
+esac
+
+[ "$want" = "$cur" ] && exit 0
+
+if [ "$want" = desktop ] && [ ! -f "$PI_THEMES/desktop-dark.json" ]; then
+  # rebuild the desktop pi palette from the installed pi distribution
+  dist=$(find /var/home/linuxbrew/.linuxbrew/Cellar/pi-coding-agent -path '*dist/modes/interactive/theme/dark.json' 2>/dev/null | sort | tail -1)
+  [ -n "$dist" ] && sed 's/"name": "dark"/"name": "adaptive"/' "$dist" > "$PI_THEMES/desktop-dark.json"
+fi
+
+if [ "$want" = phone ]; then src=$PHONE_TMUX; pi_src="$PI_THEMES/michael-dark.json"
+else src=$DESKTOP_TMUX; pi_src="$PI_THEMES/desktop-dark.json"; fi
+
+sed 's/"name": "[^"]*"/"name": "adaptive"/' "$pi_src" > "$PI_THEMES/adaptive.json"
+tmux source-file "$src"
+echo "$want" > "$STATE"
