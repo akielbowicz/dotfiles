@@ -76,6 +76,19 @@ source "~/.config/nushell/ptyxis_tab_color.nu"
 # =============================================================================
 
 source "~/.config/nushell/private.nu"
-# michael per-client overlay — tmux-theme swaps this file's contents:
-# phone = michael-dark (grayscale), desktop = stock nushell colors
-source ~/.config/nushell/color-theme.nu
+# michael per-client theme — tmux-theme writes ~/.cache/nushell-theme.json
+# ({color_config: {...}, ls_colors: "..."}; desktop = empty stub).
+# A pre_prompt hook applies it live in every running shell at each prompt.
+$env.MICHAEL_STOCK_COLOR_CONFIG = $env.config.color_config
+$env.config.hooks.pre_prompt = (
+    $env.config.hooks.pre_prompt? | default [] | append {||
+        let t = (if ('~/.cache/nushell-theme.json' | path exists) {
+            open '~/.cache/nushell-theme.json'
+        } else { { color_config: {}, ls_colors: '' } })
+        $env.config.color_config = ($env.MICHAEL_STOCK_COLOR_CONFIG | merge ($t.color_config? | default {}))
+        let lc = ($t | get ls_colors? | default null)
+        if ($lc != null) {
+            if ($lc | is-empty) { hide-env LS_COLORS } else { $env.LS_COLORS = $lc }
+        }
+    }
+)

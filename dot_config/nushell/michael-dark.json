@@ -1,0 +1,92 @@
+{
+ "color_config": {
+  "shape_keyword": {
+   "fg": "#F5F5F5",
+   "attr": "b"
+  },
+  "shape_operator": "#7A7A7A",
+  "shape_string": "#9B9B9B",
+  "shape_raw_string": "#9B9B9B",
+  "shape_int": "#9B9B9B",
+  "shape_float": "#9B9B9B",
+  "shape_bool": "#C4C4C4",
+  "shape_vardecl": "#C4C4C4",
+  "shape_variable": "#C4C4C4",
+  "shape_signature": "#C4C4C4",
+  "shape_internalcall": "#C4C4C4",
+  "shape_external": "#9B9B9B",
+  "shape_external_resolved": "#9B9B9B",
+  "shape_externalarg": "#9B9B9B",
+  "shape_flag": "#C4C4C4",
+  "shape_filepath": "#7A7A7A",
+  "shape_directory": "#7A7A7A",
+  "shape_globpattern": "#7A7A7A",
+  "shape_glob_interpolation": "#7A7A7A",
+  "shape_closure": "#9B9B9B",
+  "shape_block": "#9B9B9B",
+  "shape_list": "#9B9B9B",
+  "shape_record": "#9B9B9B",
+  "shape_table": "#9B9B9B",
+  "shape_match_pattern": "#9B9B9B",
+  "shape_nothing": "#7A7A7A",
+  "shape_literal": "#9B9B9B",
+  "shape_custom": "#C4C4C4",
+  "shape_datetime": "#7A7A7A",
+  "shape_binary": "#7A7A7A",
+  "shape_range": "#7A7A7A",
+  "shape_pipe": "#5D5D5D",
+  "shape_redirection": "#7A7A7A",
+  "shape_string_interpolation": "#C4C4C4",
+  "shape_matching_brackets": {
+   "fg": "#F5F5F5",
+   "attr": "b"
+  },
+  "string": "#9B9B9B",
+  "int": "#9B9B9B",
+  "float": "#9B9B9B",
+  "bool": "#C4C4C4",
+  "nothing": "#7A7A7A",
+  "glob": "#7A7A7A",
+  "cell-path": "#9B9B9B",
+  "filesize": "#7A7A7A",
+  "duration": "#7A7A7A",
+  "datetime": "#7A7A7A",
+  "binary": "#7A7A7A",
+  "semver": "#C4C4C4",
+  "semver-range": "#7A7A7A",
+  "binary_printable": "#5D5D5D",
+  "binary_whitespace": "#5D5D5D",
+  "binary_null_char": "#C4C4C4",
+  "binary_ascii_other": "#5D5D5D",
+  "binary_non_ascii": "#5D5D5D",
+  "header": {
+   "fg": "#F5F5F5",
+   "attr": "b"
+  },
+  "row_index": "#7A7A7A",
+  "separator": "#5D5D5D",
+  "empty": "#5D5D5D",
+  "hints": "#5D5D5D",
+  "leading_trailing_space_bg": "#161616",
+  "status_line_error": {
+   "fg": "#F5F5F5",
+   "attr": "b"
+  },
+  "shape_garbage": {
+   "fg": "#F5F5F5",
+   "bg": "#2E2E2E"
+  },
+  "search_result": {
+   "fg": "#F5F5F5",
+   "bg": "#2E2E2E"
+  },
+  "selection": {
+   "bg": "#2E2E2E"
+  },
+  "selection_cursor": {
+   "fg": "#F5F5F5",
+   "bg": "#2E2E2E"
+  }
+ },
+ "ls_colors": "di=1;38;2;155;155;155:ex=1;38;2;245;245;245:ln=38;2;122;122;122:pi=38;2;122;122;122:so=38;2;155;155;155:bd=1;38;2;196;196;196:cd=1;38;2;196;196;196:or=38;2;122;122;122:mi=38;2;93;93;93"
+}

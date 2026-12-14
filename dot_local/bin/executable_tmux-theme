@@ -43,10 +43,10 @@ sed 's/"name": "[^"]*"/"name": "adaptive"/' "$pi_src" > "$PI_THEMES/adaptive.jso
 tmux source-file "$src"
 if [ "$want" = phone ]; then
   "$HOME/.local/bin/michael-terminal" dark 2>/dev/null || true
-  cp "$HOME/.config/nushell/michael-dark.nu" "$HOME/.config/nushell/color-theme.nu" 2>/dev/null || true
+  cp "$HOME/.config/nushell/michael-dark.json" "$HOME/.cache/nushell-theme.json" 2>/dev/null || true
 else
   "$HOME/.local/bin/michael-terminal" --reset 2>/dev/null || true
-  printf '# desktop default — stock nushell colors\n' > "$HOME/.config/nushell/color-theme.nu" 2>/dev/null || true
+  printf '{"color_config": {}, "ls_colors": ""}' > "$HOME/.cache/nushell-theme.json" 2>/dev/null || true
 fi
 
 # Ptyxis profile palette — dconf changes apply live to open windows.
