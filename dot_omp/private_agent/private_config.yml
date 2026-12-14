@@ -8,6 +8,10 @@ theme:
   light: michael-light
 update:
   auto: false
+tui:
+  colorfulMarkdown: false
+statusLine:
+  sessionAccent: false
 setupVersion: 3
 dev:
   autoqaConsent: granted
