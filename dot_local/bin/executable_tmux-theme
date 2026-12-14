@@ -46,5 +46,23 @@ if [ "$want" = phone ]; then
 else
   "$HOME/.local/bin/michael-terminal" --reset 2>/dev/null || true
 fi
+
+# Ptyxis profile palette — dconf changes apply live to open windows.
+# phone → '3024' (michael via patch-ptyxis.py); desktop → snapshot restore.
+if command -v dconf >/dev/null 2>&1; then
+  pt_uuid=$(dconf read /org/gnome/Ptyxis/default-profile-uuid 2>/dev/null | tr -d "'")
+  if [ -n "$pt_uuid" ]; then
+    pt_key="/org/gnome/Ptyxis/Profiles/$pt_uuid/palette"
+    pt_orig="$STATE.pal-orig"
+    if [ "$want" = phone ]; then
+      [ -f "$pt_orig" ] || dconf read "$pt_key" > "$pt_orig"
+      dconf write "$pt_key" "'3024'"
+    elif [ -f "$pt_orig" ]; then
+      if [ -s "$pt_orig" ]; then dconf write "$pt_key" "$(cat "$pt_orig")"; else dconf reset "$pt_key"; fi
+      rm -f "$pt_orig"
+    fi
+  fi
+fi
+
 echo "$want" > "$STATE"
 tmux display-message "tmux theme: ${want}" 2>/dev/null || true
