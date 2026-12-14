@@ -17,6 +17,7 @@
 #   Other
 #   -----
 #   d  detach   r  reload config   C-l  clear screen+history
+#   t  theme cycle: desktop → michael dark → michael light
 #   ?  list all keybindings
 
 # --- Terminal / Ghostty integration ---
@@ -138,10 +139,14 @@ bind-key -T copy-mode-vi A send-keys -X append-selection
 # --- Theme: desktop styles live in ~/.config/tmux/desktop.tmux ---
 source -q ~/.config/tmux/desktop.tmux
 
-# Phone/desktop switch — phone attaches get michael (grayscale):
-set-hook -g client-attached "run-shell '~/.local/bin/tmux-theme auto #{client_termtype}'"
-bind-key t run-shell "tmux-theme toggle"
-bind-key T run-shell "tmux-theme toggle"   # t was clock-mode; use :clock-mode if ever needed
+# Theme cycle (prefix+t): desktop → michael dark → michael light → desktop.
+# Attach hook picks desktop vs michael (grayscale) by client terminal type:
+# >/dev/null 2>&1: tmux run-shell pops up any captured stdout/stderr as a
+# message/pager (needing 'q' to dismiss) — the script talks to the real tty
+# and to tmux display-message directly, so nothing should surface here.
+set-hook -g client-attached "run-shell '~/.local/bin/tmux-theme auto #{client_termtype} >/dev/null 2>&1'"
+bind-key t run-shell "tmux-theme toggle >/dev/null 2>&1"
+bind-key T run-shell "tmux-theme toggle >/dev/null 2>&1"   # t was clock-mode; use :clock-mode if ever needed
 
 # --- Per-project theming ---
 # To load project-specific styles, source them manually:
