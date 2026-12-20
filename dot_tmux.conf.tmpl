@@ -136,11 +136,13 @@ bind-key -T copy-mode-vi Y send-keys -X copy-line
 # Stay in copy mode after yanking (for multiple copies)
 bind-key -T copy-mode-vi A send-keys -X append-selection
 
-# --- Theme: desktop styles live in ~/.config/tmux/desktop.tmux ---
-source -q ~/.config/tmux/desktop.tmux
+# --- Theme: michael (grayscale) is the default; desktop styles live in
+# ~/.config/tmux/desktop.tmux, reachable via the prefix+t cycle ---
+source -q ~/.config/tmux/michael-dark.tmux
 
-# Theme cycle (prefix+t): desktop → michael dark → michael light → desktop.
-# Attach hook picks desktop vs michael (grayscale) by client terminal type:
+# Theme cycle (prefix+t): michael dark → michael light → desktop → michael dark.
+# Attach hook re-applies michael dark on every attach, so a desktop choice
+# lasts until the next attach:
 # >/dev/null 2>&1: tmux run-shell pops up any captured stdout/stderr as a
 # message/pager (needing 'q' to dismiss) — the script talks to the real tty
 # and to tmux display-message directly, so nothing should surface here.

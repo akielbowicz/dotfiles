@@ -6,7 +6,7 @@
 #
 # Usage: tmux-theme [auto <client_termtype> | toggle | desktop | michael-dark
 #                   | michael-light | phone | status]
-# toggle (prefix+t) cycles: desktop → michael-dark → michael-light → desktop
+# toggle (prefix+t) cycles: michael-dark → michael-light → desktop → michael-dark
 # `phone` is kept as a deprecated alias for michael-dark.
 set -euo pipefail
 
@@ -14,20 +14,19 @@ STATE="$HOME/.cache/tmux-theme"
 PI_THEMES="$HOME/.pi/agent/themes"
 DESKTOP_TMUX="$HOME/.config/tmux/desktop.tmux"
 TMUX_DIR="$HOME/.config/tmux"
-CYCLE=(desktop michael-dark michael-light)
+CYCLE=(michael-dark michael-light desktop)
 
 cur=$(cat "$STATE" 2>/dev/null || true)
 [ "$cur" = phone ] && cur=michael-dark   # state files from before the light variant
-cur=${cur:-desktop}
+cur=${cur:-michael-dark}
 cmd=${1:-status}
 
 case "$cmd" in
   auto)
-    case "${2:-}" in
-      # known desktop terminal families; everything else (Termux, unknown) → phone
-      VTE*|kitty*|alacritty*|foot*|wezterm*|iterm*|Apple_Terminal*|st-*|xterm-ky*) want=desktop ;;
-      *) want=michael-dark ;;
-    esac ;;
+    # michael (grayscale) is the default for every client now; the termtype
+    # arg is kept for hook compatibility. a desktop choice via toggle lasts
+    # until the next attach.
+    want=michael-dark ;;
   toggle)
     want=${CYCLE[0]}
     for i in "${!CYCLE[@]}"; do
@@ -42,7 +41,9 @@ case "$cmd" in
   *) echo "usage: tmux-theme [auto TERM|toggle|desktop|michael-dark|michael-light|phone|status]" >&2; exit 1 ;;
 esac
 
-[ "$want" = "$cur" ] && exit 0
+# Skip only when state is already recorded — a missing state file (fresh
+# machine) falls through so pi/nushell/ptyxis get the full michael sync.
+[ "$want" = "$cur" ] && [ -f "$STATE" ] && exit 0
 
 if [ "$want" = desktop ] && [ ! -f "$PI_THEMES/desktop-dark.json" ]; then
   # rebuild the desktop pi palette from the installed pi distribution
