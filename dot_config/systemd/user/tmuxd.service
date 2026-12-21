@@ -1,0 +1,19 @@
+[Unit]
+Description=tmux server in its own scope (survives terminal teardown and OOM sweeps)
+
+[Service]
+Type=forking
+# Idempotent: if a server already owns the socket (the user's own), this only
+# ensures the "main" session exists — it never kills anything.
+ExecStart=/bin/sh -c '/home/linuxbrew/.linuxbrew/bin/tmux has-session -t main 2>/dev/null || exec /home/linuxbrew/.linuxbrew/bin/tmux new-session -d -s main'
+# NO ExecStop: stopping must never kill sessions (tmux kill-server here once
+# destroyed a live server mid-restart).
+# KillMode=none: stop/restart does bookkeeping only — systemd never signals
+# the tmux server, so sessions survive even an accidental `systemctl restart`.
+RefuseManualStop=yes
+KillMode=none
+OOMScoreAdjust=-500
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
