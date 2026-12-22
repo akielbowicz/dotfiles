@@ -145,7 +145,11 @@ set -g automatic-rename on
 set -g automatic-rename-format "#{b:pane_current_path}"
 
 # --- Theme: michael (grayscale) is the default; desktop styles live in
-# ~/.config/tmux/desktop.tmux, reachable via the prefix+t cycle ---
+# ~/.config/tmux/desktop.tmux, reachable via the prefix+t cycle.
+# Structure (formats/layout) is sourced separately from the palette so the
+# generated michael-dark/light files stay colors-only; tmux-theme re-sources
+# the structure after a desktop stint ---
+source -q ~/.config/tmux/michael-structure.tmux
 source -q ~/.config/tmux/michael-dark.tmux
 
 # Theme cycle (prefix+t): michael dark → michael light → desktop → michael dark.

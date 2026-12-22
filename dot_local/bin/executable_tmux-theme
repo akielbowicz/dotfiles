@@ -58,7 +58,14 @@ case "$want" in
 esac
 
 sed 's/"name": "[^"]*"/"name": "adaptive"/' "$pi_src" > "$PI_THEMES/adaptive.json"
-tmux source-file "$src"
+if [ "$want" = desktop ]; then
+  tmux source-file "$src"
+else
+  # michael palettes are colors-only: re-source the shared structure so a
+  # desktop stint (which ships its own formats) doesn't leave its layout behind
+  tmux source-file "$TMUX_DIR/michael-structure.tmux"
+  tmux source-file "$src"
+fi
 
 # michael-terminal emits raw OSC sequences — they must land on the real tty,
 # not on run-shell's captured stdout (which tmux would otherwise pop up as a
