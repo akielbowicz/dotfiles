@@ -136,6 +136,14 @@ bind-key -T copy-mode-vi Y send-keys -X copy-line
 # Stay in copy mode after yanking (for multiple copies)
 bind-key -T copy-mode-vi A send-keys -X append-selection
 
+# --- Window naming: directory basename, independent of theme ---
+# The generated michael themes don't set automatic-rename-format, so tmux's
+# built-in default (foreground program name: hx, nu, pi, …) would win after
+# the michael-by-default switch. Set it here before the theme source;
+# desktop.tmux sets the identical values, so cycling stays consistent.
+set -g automatic-rename on
+set -g automatic-rename-format "#{b:pane_current_path}"
+
 # --- Theme: michael (grayscale) is the default; desktop styles live in
 # ~/.config/tmux/desktop.tmux, reachable via the prefix+t cycle ---
 source -q ~/.config/tmux/michael-dark.tmux
