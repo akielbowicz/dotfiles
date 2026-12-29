@@ -33,6 +33,10 @@ export PATH="$HOME/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin:$HOME/
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
 
+# ddl fleet shims (pinned, per-repo resolving wrappers — bd/ah/spk/etc.;
+# must stay ahead of ~/.cargo/bin so the BEADS_DIR-aware bd wins)
+export PATH="$HOME/.ddl/shims:$PATH"
+
 # Work journal (single source of truth: JORNAL → repo via symlink)
 export JORNAL="$HOME/para/areas/jornal"
 export JOURNAL_PATH="$JORNAL"                           # incitaciones /close target (same repo)
