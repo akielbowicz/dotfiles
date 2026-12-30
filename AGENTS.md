@@ -60,6 +60,20 @@ Keep this managed block so `wai init` can refresh the instructions.
 <!-- provenance: generator=wai version=0.13.2 source=WAI sha=7a7d1a84 -->
 <!-- WAI:END -->
 
+<!-- TEMP-NOTE: added 2026-12-30, delete with the revert (kaya-bm6) -->
+## Temporary: global kaya is a dev build — revert when v0.5.0 releases
+
+`~/.ddl/tools.toml` has a `[dev]` row pointing the **global** kaya shim at the
+local checkout build (`~/para/areas/dev/gh/charly/kaya/target/release/kaya`,
+reports 0.5.0). This is the kaya-bm6 workaround — the real v0.5.0 GitHub
+release is blocked on macos-13 runner starvation.
+
+**Revert once the v0.5.0 GitHub release publishes:**
+1. delete the whole `[dev]` block from `~/.ddl/tools.toml`
+2. set the pin `kaya = "0.5.0"`
+3. run `ddl sync` from `$HOME`
+4. verify `kaya --version` → release artifact, and delete this note
+
 ## Global Agent Instructions
 
 - **tdd-ro5 default**: any non-trivial implementation task (feature, bugfix, refactor) in a repo
