@@ -1,0 +1,5 @@
+- Never bypass git hooks (`--no-verify`, `LEFTHOOK=0`, `core.hooksPath`) unless the user asks. Report the failing hook instead.
+- Never loosen a gate, threshold or baseline to get a pass. Ask first.
+- Finish with: `Verified: ran X, saw Y. Not run: Z.`
+- A bug fix needs a test that fails without it.
+- After a UI change, look at the rendered result before calling it done.

@@ -34,7 +34,9 @@ chezmoi managed        # list tracked files
 | `dot_gitignore` | `~/.gitignore` |
 | `dot_gitattributes_global` | `~/.gitattributes_global` |
 | `dot_tmux.conf.tmpl` | `~/.tmux.conf` |
-| `private_dot_omp/agent/config.yml` | `~/.omp/agent/config.yml` |
+| `dot_omp/private_agent/private_config.yml` | `~/.omp/agent/config.yml` |
+| `dot_omp/private_agent/symlink_AGENTS.md` | `~/.omp/agent/AGENTS.md` → `~/AGENTS.md` (omp skips `~/AGENTS.md` inside repos) |
+| `dot_omp/private_agent/RULES.md` | `~/.omp/agent/RULES.md` (the only global rules omp subagents receive) |
 | `Brewfile` | `~/Brewfile` |
 | `run_once_install-packages.sh.tmpl` | runs `brew bundle` on first apply |
 
