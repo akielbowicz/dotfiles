@@ -7,3 +7,4 @@
 # Not applied by chezmoi
 README.md
 windows/
+tests/

@@ -1,0 +1,13 @@
+[Unit]
+Description=omp auth gateway: model access for sandboxed agents, without the keys
+Requires=omp-auth-broker.service
+After=omp-auth-broker.service
+
+[Service]
+Environment=OMP_AUTH_BROKER_URL=http://127.0.0.1:8765
+ExecStart=/home/linuxbrew/.linuxbrew/bin/omp auth-gateway serve --bind=127.0.0.1:4000
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

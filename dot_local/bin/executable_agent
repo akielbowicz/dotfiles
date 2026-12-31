@@ -1,0 +1,149 @@
+#!/usr/bin/env bash
+# agent — run omp, pi or any command where your secrets do not exist.
+#
+# Purpose: let coding agents roam across projects without being able to read
+#   API keys, logins or SSH private keys.
+# Responsibilities: build the bubblewrap view of $HOME, hide secret files in
+#   shared folders, lend SSH through ssh-agent, point omp/pi at the local
+#   omp auth-gateway (which holds the real provider logins).
+# Rationale: $HOME inside is a separate folder, and real folders are added to
+#   it one by one. Something new in the real home is hidden until listed here.
+#
+# Usage: agent omp [args] | agent pi [args] | agent bash
+# Not available inside, on purpose: gh, docker/podman, systemctl, the keyring.
+# Files are masked when the sandbox starts: restart it after editing a .env.
+set -euo pipefail
+
+real=$(readlink -f "$HOME")
+box=${AGENT_HOME:-$real/.local/share/agent-home}
+gateway=http://127.0.0.1:4000
+run=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+
+die() { echo "agent: $*" >&2; exit 1; }
+[ $# -gt 0 ] || die "usage: agent omp|pi|<command> [args]"
+
+# Shared read-write.
+rw=(para tmp Downloads .wai .cargo/registry .cargo/git .julia .m2 go/pkg)
+# Shared read-only: tools and settings that hold no credentials.
+ro=(
+  AGENTS.md .agents .gitconfig .gitignore .gitattributes_global .git-hooks .justfile
+  .config/{git,agents,bd,just,openspec,wai,whisper,helix,testaruda,starship.toml}
+  .claude/CLAUDE.md .claude/commands
+  .local/bin .local/opt .local/share/{mise,uv,pnpm}
+  .cargo/bin .cargo/config.toml .rustup .ddl .bun .pixi .rbenv .dotnet .elan .npm-global go/bin
+  .omp/agent/RULES.md .omp/agent/themes .omp/natives
+  .pi/prompts .pi/agent/{extensions,git,npm,prompts,skills,themes,bin,trust.json}
+)
+# File names treated as secrets inside the shared read-write folders.
+secret_names='^(\.env(\..*)?|.*\.key|.*-key\.pem|id_(rsa|ed25519)|tokens\.json|credentials(\.json)?|auth\.json|client_secret.*\.json|.*\.pfx|.*\.p12|\.beads-credential-key)$'
+template_names='\.(example|sample|template|dist)$'
+
+cwd=$(pwd -P)
+visible=0
+[ "$cwd" = "$real" ] && visible=1
+for p in "${rw[@]}" "${ro[@]}"; do
+  case "$cwd/" in "$(readlink -f "$real/$p")"/*) visible=1 ;; esac
+done
+case "$cwd/" in "$real"/*) ;; *) [ -d "$cwd" ] && case "$cwd/" in /usr/*|/etc/*|/var/home/linuxbrew/*) visible=1 ;; esac ;; esac
+[ "$visible" = 1 ] || die "$cwd is hidden from agents; start from ~/para or ~/tmp"
+
+mkdir -p "$box"
+chmod 700 "$box"
+for link in cotorreo .whisper; do
+  [ -L "$real/$link" ] && ln -sfn "$(readlink "$real/$link")" "$box/$link"
+done
+mkdir -p "$box/.claude"
+[ -L "$real/.claude/skills" ] && ln -sfn "$(readlink "$real/.claude/skills")" "$box/.claude/skills"
+: > "$box/.empty"
+
+args=(
+  --clearenv # first: it also wipes any --setenv that comes before it
+  --ro-bind / / --dev /dev --proc /proc
+  --tmpfs /tmp --tmpfs /run --ro-bind-try /run/systemd/resolve /run/systemd/resolve
+  --ro-bind-try /run/avahi-daemon/socket /run/avahi-daemon/socket # *.local names
+  --tmpfs /var/mnt --tmpfs /sysroot
+  --tmpfs /etc/ssh/ssh_config.d # root-owned files look foreign in here and ssh refuses them
+  --bind "$box" "$real"
+)
+for p in "${rw[@]}"; do args+=(--bind-try "$real/$p" "$real/$p"); done
+for p in "${ro[@]}"; do args+=(--ro-bind-try "$real/$p" "$real/$p"); done
+[ -d "$real/.dotnet/corefx" ] && args+=(--tmpfs "$real/.dotnet/corefx") # certificates with private keys
+
+# Hide secret files. Tracked ones stay: git history shows them anyway, and
+# hiding them would make git report them as modified.
+is_untracked() { ! git -C "${1%/*}" ls-files --error-unmatch -- "${1##*/}" >/dev/null 2>&1; }
+export -f is_untracked
+shared=()
+for p in "${rw[@]}"; do [ -d "$real/$p" ] && shared+=("$real/$p"); done
+command -v fd >/dev/null || die "fd is required to find secret files"
+masks=$(fd -HI -t f -E node_modules -E .git -E target -E .venv -E site-packages \
+  "$secret_names" "${shared[@]}" | { grep -vE "$template_names" || true; } |
+  xargs -r -d '\n' -P 8 -I{} bash -c 'is_untracked "$1" && printf "%s\n" "$1" || true' _ {})
+while IFS= read -r f; do
+  [ -n "$f" ] && args+=(--ro-bind "$box/.empty" "$f")
+done <<<"$masks"
+
+# SSH: the keys stay in an agent process outside; only its socket goes in.
+sock=$run/agent-sandbox-ssh.sock
+rc=0; SSH_AUTH_SOCK=$sock ssh-add -l >/dev/null 2>&1 || rc=$?
+if [ "$rc" = 2 ]; then
+  rm -f "$sock"
+  ssh-agent -a "$sock" >/dev/null
+fi
+loaded=$(SSH_AUTH_SOCK=$sock ssh-add -l 2>/dev/null || true)
+for pub in "$real"/.ssh/id_*.pub; do
+  key=${pub%.pub}
+  [ -f "$key" ] || continue
+  grep -qF "$(ssh-keygen -lf "$pub" | cut -d' ' -f2)" <<<"$loaded" ||
+    SSH_AUTH_SOCK=$sock ssh-add -q "$key" || echo "agent: could not load $key" >&2
+  args+=(--ro-bind "$pub" "$pub")
+done
+for p in config known_hosts profiles; do args+=(--ro-bind-try "$real/.ssh/$p" "$real/.ssh/$p"); done
+args+=(--ro-bind "$sock" /tmp/ssh-agent.sock --setenv SSH_AUTH_SOCK /tmp/ssh-agent.sock)
+
+# omp and pi get a config that knows only the local gateway.
+case "${1##*/}" in omp | pi)
+  token=$(cat "$real/.omp/auth-gateway.token" 2>/dev/null) || die "no gateway token; is omp-auth-gateway.service running?"
+  models=$(curl -fsS -m 20 -H @- "$gateway/v1/pi/models" <<<"Authorization: Bearer $token") ||
+    die "gateway not answering; try: systemctl --user restart omp-auth-broker omp-auth-gateway"
+  umask 077
+  if [ "${1##*/}" = omp ]; then
+    d=$box/.omp/agent; mkdir -p "$d"
+    cp "$real/.omp/agent/config.yml" "$d/config.yml"
+    ln -sfn "$real/AGENTS.md" "$d/AGENTS.md"
+    # JSON is valid YAML. Keeps your own per-model overrides, minus any key.
+    { yq -o=json '.' "$real/.omp/agent/models.yml" 2>/dev/null || echo '{}'; } |
+      jq --arg url "$gateway" --arg key "$token" --slurpfile m <(printf '%s' "$models") '
+        (.providers // {}) as $own |
+        {providers: ([$m[0] | (.data // .models // .)[].provider] | unique | map({(.): (
+          (($own[.] // {}) | {modelOverrides} | with_entries(select(.value))) +
+          {transport: "pi-native", baseUrl: $url, apiKey: $key})}) | add)}' > "$d/models.yml"
+  else
+    d=$box/.pi/agent; mkdir -p "$d"
+    ln -sfn "$real/.omp/agent/RULES.md" "$d/APPEND_SYSTEM.md"
+    jq '.defaultModel = "\(.defaultProvider)/\(.defaultModel)" | .defaultProvider = "gateway"' \
+      "$real/.pi/agent/settings.json" > "$d/settings.json"
+    jq --arg url "$gateway/v1" --arg key "$token" --slurpfile m <(printf '%s' "$models") '
+      (.providers // {}) as $own |
+      {providers: {gateway: {baseUrl: $url, api: "openai-completions", apiKey: $key,
+        models: [$m[0] | (.data // .models // .)[] | select((.kind // "chat") == "chat") |
+          {id: "\(.provider)/\(.id)", name: "\(.name) (\(.provider))", reasoning: (.reasoning // false),
+           input: ((.input // ["text"]) | map(select(. == "text" or . == "image"))),
+           contextWindow, maxTokens: ($own[.provider].modelOverrides[.id].maxTokens // .maxTokens)}
+          | with_entries(select(.value != null))]}}}' "$real/.pi/agent/models.json" > "$d/models.json"
+  fi ;;
+esac
+
+path=$real/.ddl/shims:$real/.bun/bin:$real/.cargo/bin:$real/go/bin:$real/.local/bin:$real/.pixi/bin
+path+=:$real/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin:$real/.rbenv/shims:$real/.dotnet/tools:/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/sbin
+path+=:/usr/local/bin:/usr/bin:/bin
+args+=(--setenv HOME "$HOME" --setenv USER "$(id -un)" --setenv PATH "$path" --setenv SHELL /bin/bash
+  --setenv BUN_INSTALL_CACHE_DIR "$HOME/.cache/bun" --setenv AGENT_SANDBOX 1)
+for v in TERM COLORTERM TERM_PROGRAM LANG LC_ALL TZ EDITOR COLUMNS LINES; do
+  [ -n "${!v:-}" ] && args+=(--setenv "$v" "${!v}")
+done
+args+=(--unshare-pid --unshare-ipc --die-with-parent --chdir "$cwd")
+
+# env -i: bwrap stays visible as pid 1 and would otherwise expose this
+# shell's exported keys through /proc/1/environ.
+exec env -i /usr/bin/bwrap "${args[@]}" -- "$@"

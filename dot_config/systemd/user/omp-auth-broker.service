@@ -1,0 +1,12 @@
+[Unit]
+Description=omp auth broker: holds the provider logins for sandboxed agents
+
+[Service]
+ExecStart=/home/linuxbrew/.linuxbrew/bin/omp auth-broker serve --bind=127.0.0.1:8765
+Restart=on-failure
+RestartSec=5
+# A kill during a token refresh would leave a spent refresh token behind.
+TimeoutStopSec=130
+
+[Install]
+WantedBy=default.target
