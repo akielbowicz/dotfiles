@@ -76,6 +76,9 @@ release is blocked on macos-13 runner starvation.
 
 ## Global Agent Instructions
 
+- **Purpose before work**: when a session's opening request doesn't say what the result is for, and the linked ticket,
+  handoff or repo docs don't either, state the purpose and done-check you assume in one line, then proceed. Ask only if
+  a different purpose would change the work materially. Follow-up requests inherit the session's purpose — don't re-ask.
 - **tdd-ro5 default**: any non-trivial implementation task (feature, bugfix, refactor) in a repo
   with wai pipelines runs inside `wai pipeline start tdd-ro5 --topic="<task>"` — start it before
   the first production edit, or resume the active run (`wai pipeline current --json` → `wai pipeline next`).
@@ -83,7 +86,11 @@ release is blocked on macos-13 runner starvation.
 - Prefer `just` commands over custom shell scripts — check `just --global-justfile --list` first
 - All notes in `.org` format (org-mode syntax)
 - Dotfiles managed with chezmoi — source at `~/para/areas/dev/gh/ak/dotfiles`
-- **beads tracked-export invariant**: in every repo, `.beads/issues.jsonl` must be the committed export — never the source of truth: bd's live state is the store and git is the sync (`no-db: true` in `.beads/config.yaml`) — git-tracked, and fresh. After any `bd` issue change: `bd export -o .beads/issues.jsonl && git add -f .beads/issues.jsonl && git commit` (the global `~/.gitignore` excludes `.beads/` — a plain `git add` silently no-ops). `ddl doctor` flags violations (`ddl.repo.beads-export`); `ddl init --gates` re-wires it idempotently.
+- **beads tracked-export invariant**: in every repo, `.beads/issues.jsonl` must be the committed export — never the source of truth: bd's live state is the store and git is the sync (`no-db: true` in `.beads/config.yaml`) — git-tracked, and fresh. After any `bd` issue change: `bd export -o .beads/issues.jsonl && git add -f .beads/issues.jsonl && git commit` (the global `~/.gitignore` excludes `.beads/` — a plain `git add` exits 1 and breaks `&&` chains, even once the file is tracked). `ddl doctor` flags violations (`ddl.repo.beads-export`); `ddl init --gates` re-wires it idempotently.
+- **bd flags agents keep inventing**: `bd update` has no `--note`, `--deps` or `--depends-on`; `bd comment` has no `--text`.
+  Use `bd note <id> "text"`, `bd comment <id> "text"`, `bd dep add <id> --depends-on <other>`; `--deps` belongs to `bd create`.
+- **Reading around a match**: use `grep -n -A20 'pattern' file`, never `sed -n "$(grep -n … | cut -d: -f1),+20p"` — it errors when
+  grep finds nothing or matches more than once.
 
 ## Details
 
