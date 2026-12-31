@@ -27,7 +27,7 @@ rw=(para tmp Downloads .wai .cargo/registry .cargo/git .julia .m2 go/pkg)
 # Shared read-only: tools and settings that hold no credentials.
 ro=(
   AGENTS.md .agents .gitconfig .gitignore .gitattributes_global .git-hooks .justfile
-  .config/{git,agents,bd,just,openspec,wai,whisper,helix,testaruda,starship.toml}
+  .config/{git,gitleaks,agents,bd,just,openspec,wai,whisper,helix,testaruda,starship.toml}
   .claude/CLAUDE.md .claude/commands
   .local/bin .local/opt .local/share/{mise,uv,pnpm}
   .cargo/bin .cargo/config.toml .rustup .ddl .bun .pixi .rbenv .dotnet .elan .npm-global go/bin

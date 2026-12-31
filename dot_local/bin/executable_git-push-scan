@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# git-push-scan — refuse a push whose commits contain a secret.
+#
+# Purpose: stop API keys from leaving this machine, whoever runs `git push`.
+# Responsibilities: work out which commits are new to the remote, scan them
+#   with gitleaks, name what was found without printing it.
+# Rationale: wired through `hook.secret-scan` in ~/.gitconfig, which also runs
+#   in repos that set their own core.hooksPath. Scans commits, not files, so a
+#   secret that was added and later removed is still caught.
+#
+# Called by git as: git-push-scan <remote name or URL> <URL>, refs on stdin.
+# False alarm? Put `gitleaks:allow` on that line, or list the fingerprint in
+# the repo's .gitleaksignore.
+set -uo pipefail
+
+rules=${GIT_PUSH_SCAN_RULES:-$HOME/.config/gitleaks/rules.toml}
+gitleaks=${GITLEAKS:-$(command -v gitleaks || echo /home/linuxbrew/.linuxbrew/bin/gitleaks)}
+remote=${1:-}
+
+block() { printf 'push blocked: %s\n' "$*" >&2; exit 1; }
+[ -x "$gitleaks" ] || block "gitleaks is not installed, so the commits cannot be checked"
+[ -r "$rules" ] || block "no rules at $rules"
+
+report=$(mktemp) || block "cannot create a temporary file" # /dev/stdout cannot be reopened in the agent sandbox
+trap 'rm -f "$report"' EXIT
+found=''
+while read -r _ new _ old; do
+  [[ $new =~ ^0+$ ]] && continue # deleting a ref publishes nothing
+  if [[ ! $old =~ ^0+$ ]] && git cat-file -e "$old^{commit}" 2>/dev/null; then
+    range="$old..$new"
+  elif grep -qxF -- "$remote" <<<"$(git remote)"; then
+    range="$new --not --remotes=$remote"
+  else
+    range=$new # pushing to a bare URL: nothing is known about it, check it all
+  fi
+  # shellcheck disable=SC2086 # the range is several arguments
+  [ -n "$(git rev-list -n 1 $range 2>/dev/null)" ] || continue
+  "$gitleaks" git . --config "$rules" --no-banner --log-level error --redact=100 \
+    --exit-code 9 --log-opts="$range" --report-format json --report-path "$report" >/dev/null
+  case $? in
+    0) ;;
+    9) found+=$(jq -r '.[] | "  \(.RuleID)  \(.File):\(.StartLine)  commit \(.Commit[0:10])"' "$report" || echo "  (details unavailable)")$'\n' ;;
+    *) block "the scan itself failed" ;;
+  esac
+done
+
+[ -z "$found" ] && exit 0
+{
+  echo "push blocked: these commits contain what looks like a secret"
+  sort -u <<<"$found" | sed '/^$/d' | head -20
+  echo "Real key: revoke it, then remove it from the commits."
+  echo "False alarm: add 'gitleaks:allow' to the line."
+} >&2
+exit 1

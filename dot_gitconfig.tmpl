@@ -58,6 +58,13 @@
 	attributesfile = ~/.gitattributes_global
 	hooksPath = ~/.git-hooks
 	untrackedCache = true
+{{- if eq .chezmoi.os "linux" }}
+# Runs before every push, in addition to a repo's own hooks, even where that
+# repo sets its own core.hooksPath.
+[hook "secret-scan"]
+	event = pre-push
+	command = ~/.local/bin/git-push-scan
+{{- end }}
 [rebase]
 	autoSquash = true
 	autoStash = true

@@ -70,6 +70,9 @@ check "project writable" hi "$(inside 'echo hi > f && cat f')"
 check "exit code passed through" 7 "$(bash "$agent" bash -c 'exit 7' >/dev/null 2>&1; echo $?)"
 check "git commit works" ok "$(inside 'git init -q r && cd r && echo x > x && git add x && git -c core.hooksPath=/dev/null -c user.name=t -c user.email=t@t commit -qm t && echo ok')"
 check "toolchains on PATH" yes "$(inside 'cargo --version >/dev/null && bun --version >/dev/null && go version >/dev/null && uv --version >/dev/null && echo yes')"
+check "push check names the finding" 1 "$(inside 'git init -q --bare p.git; git init -q p; cd p; git remote add origin ../p.git
+  echo "KGAT_$(head -c16 /dev/urandom | od -An -tx1 | tr -d " \n")" > k; git add k
+  git -c core.hooksPath=/dev/null -c user.name=t -c user.email=t@t commit -qm k; git push origin HEAD:main 2>&1' | grep -c 'kaggle-token  k:1')"
 check "ssh keys usable through ssh-agent" yes "$(inside '[ "$(ssh-add -l | grep -c SHA256)" -ge 13 ] && echo yes')"
 check "ssh config accepted" 193.122.128.8 "$(inside "ssh -G oracle-stream 2>/dev/null | awk '/^hostname /{print \$2}'")"
 check "refuses a hidden working directory" 1 "$(cd "$home/.config/alfa" && bash "$agent" true >/dev/null 2>&1; echo $?)"

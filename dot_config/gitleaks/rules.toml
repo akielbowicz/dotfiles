@@ -1,0 +1,73 @@
+# Rules for git-push-scan: gitleaks' own, minus its generic rule, plus the key
+# types used on this machine. The generic rule matched thousands of hashes in
+# benchmark and fixture files; `named-secret` below covers the same ground
+# only where a variable name says the value is a secret.
+title = "secrets that must not be pushed"
+
+[extend]
+useDefault = true
+disabledRules = ["generic-api-key"]
+
+[[rules]]
+id = "kaggle-token"
+regex = '''\bKGAT_[0-9a-f]{32}\b'''
+keywords = ["kgat_"]
+
+[[rules]]
+id = "typesafe-key"
+regex = '''\bapikey_[a-z0-9_]{80,}'''
+keywords = ["apikey_"]
+
+[[rules]]
+id = "sk-key" # OpenRouter, DeepSeek, Qwen, MiniMax, Anthropic, OpenAI
+regex = '''\bsk-[A-Za-z0-9_.\-]{32,}'''
+entropy = 3.3
+keywords = ["sk-"]
+
+[[rules]]
+id = "opencode-key"
+regex = '''\boc_sk_[A-Za-z0-9_\-]{40,}'''
+keywords = ["oc_sk_"]
+
+[[rules]]
+id = "mistral-key"
+regex = '''\bmstrl_[A-Za-z0-9_]{36,}'''
+keywords = ["mstrl_"]
+
+[[rules]]
+id = "zai-key"
+regex = '''\b[0-9a-f]{32}\.[A-Za-z0-9]{16}\b'''
+entropy = 3.5
+
+[[rules]]
+id = "google-client-secret"
+regex = '''\bGOCSPX-[A-Za-z0-9_\-]{28}'''
+keywords = ["gocspx-"]
+
+[[rules]]
+id = "crates-token"
+regex = '''\bcio[A-Za-z0-9]{32}\b'''
+entropy = 3.5
+keywords = ["cio"]
+
+[[rules]]
+id = "alfa-pi-token"
+regex = '''\bpi_[0-9a-f]{48}\b'''
+keywords = ["pi_"]
+
+# KEY=value where the name says it is a secret, for keys with no known shape.
+[[rules]]
+id = "named-secret"
+regex = '''\b[A-Z][A-Z0-9_]*(?:API_KEY|ACCESS_KEY|SECRET_KEY|PRIVATE_KEY|TOKEN|SECRET|PASSWORD)["']?[ \t]*[:=][ \t]*["']?([^\s"'`$<>{}(),;\\]{16,})'''
+secretGroup = 1
+entropy = 3.5
+keywords = ["api_key", "access_key", "secret", "private_key", "token", "password"]
+[[rules.allowlists]]
+description = "placeholders, and names or paths instead of values"
+regexTarget = "secret"
+regexes = [
+  '''(?i)your[-_]|example|placeholder|changeme|dummy|fake|redacted|xxxx''',
+  '''^[0-9]+$''',
+  '''^[a-z]+(?:[-_./:][a-z]+)*$''',
+  '''^[A-Z]+(?:_[A-Z]+)*$''',
+]
